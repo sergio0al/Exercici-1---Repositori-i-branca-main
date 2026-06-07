@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Formulari, Distribució i Comentaris</title>
+    <style>
+        /* 1. CONFIGURACIÓ GLOBAL */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #f6f8fa;
+            padding: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 1300px;
+            display: flex;
+            gap: 24px;
+        }
+
+        .column-left, .column-right {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .column-left {
+            flex: 0 0 340px;
+        }
+
+        .column-right {
+            flex: 1;
+        }
+
+        h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            margin: 24px 0 12px 0;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* 2. ESTILS DEL FORMULARI */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #0f172a;
+            background-color: #ffffff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        textarea.form-control {
+            height: 80px;
+            resize: none;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-submit:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* 3. ESTILS: FILTRE I BLOCS KPI */
+        .filter-section {
+            background: #f8fafc;
+            padding: 12px 16px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .filter-section label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .filter-select {
+            width: 180px;
+            padding: 6px 10px;
+            font-size: 13px;
+        }
+
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 14px;
+        }
+
+        .kpi-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #64748b;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .kpi-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        /* 4. ESTILS: GRÀFIC DE BARRES HORITZONTALS */
+        .dist-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .dist-label {
+            width: 80px;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        .dist-bar-wrapper {
+            flex: 1;
+            background: #e2e8f0;
+            height: 12px;
+            border-radius: 6px;
+            margin: 0 12px;
+            overflow: hidden;
+        }
+
+        .dist-bar-fill {
+            background: #2563eb;
+            height: 100%;
+            width: 0%;
+            border-radius: 6px;
+            transition: width 0.4s ease;
+        }
+
+        .dist-count {
+            width: 25px;
+            text-align: right;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        /* ==========================================================================
+           5. NOUS ESTILS: LLISTA DE COMENTARIS (FEED)
+           ========================================================================== */
+        .responses-feed {
+            max-height: 250px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            background: #fafafa;
+            padding: 8px;
+        }
+
+        .feed-item {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #16a34a; /* Borde verde por defecto para notas altas */
+            padding: 10px 12px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        /* Modificadores de color según la puntuación */
+        .feed-item.neutral { border-left-color: #eab308; }  /* Amarillo (Nota 3) */
+        .feed-item.negative { border-left-color: #dc2626; } /* Rojo (Notas 1 i 2) */
+
+        .feed-item-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 4px;
+        }
+
+        .feed-item-date {
+            font-weight: 400;
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .feed-item-comment {
+            color: #475569;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    
+    <div class="column-left">
+        <h2>Formulari d'enquesta</h2>
+        
+        <form id="surveyForm">
+            <div class="form-group">
+                <label for="groupSelect">Grup</label>
+                <select id="groupSelect" class="form-control" required>
+                    <option value="DAW1A">DAW1A</option>
+                    <option value="DAW1B">DAW1B</option>
+                    <option value="ASIX1">ASIX1</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="ratingInput">Satisfacció global (1-5)</label>
+                <input type="number" id="ratingInput" class="form-control" min="1" max="5" value="4" required>
+            </div>
+
+            <div class="form-group">
+                <label for="commentInput">Comentari (opcional)</label>
+                <textarea id="commentInput" class="form-control" placeholder="Escriu aquí la teva ressenya..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-submit">Guardar resposta</button>
+        </form>
+    </div>
+
+    <div class="column-right">
+        <h2>Panell d'analítica</h2>
+        
+        <div class="filter-section">
+            <label for="panelFilter">Filtre del panell:</label>
+            <select id="panelFilter" class="form-control filter-select">
+                <option value="TOTS">Tots els grups</option>
+                <option value="DAW1A" selected>DAW1A</option>
+                <option value="DAW1B">DAW1B</option>
+                <option value="ASIX1">ASIX1</option>
+            </select>
+        </div>
+
+        <div class="kpi-row">
+            <div class="kpi-card">
+                <div class="kpi-title">Respostes</div>
+                <div class="kpi-value" id="kpiResponses">12</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Mitjana</div>
+                <div class="kpi-value" id="kpiAverage">3.67</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">% 4 o 5</div>
+                <div class="kpi-value" id="kpiPositivePct">58.3%</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Grup analitzat</div>
+                <div class="kpi-value" id="kpiGroup" style="color: #2563eb;">DAW1A</div>
+            </div>
+        </div>
+
+        <div class="section-title">Distribució de valoracions</div>
+        <div id="distributionContainer" style="margin-bottom: 24px;">
+            <div class="dist-row">
+                <div class="dist-label">5 estrelles</div>
+                <div class="dist-bar-wrapper"><div class="dist-bar-fill" id="bar5"></div></div>
+                <div class="dist-count" id="count5">0</div>
+            </div>
+            <div class="dist-row">
+                <div class="dist-label">4 estrelles</div>
+                <div class="dist-bar-wrapper"><div class="dist-bar-fill" id="bar4"></div></div>
+                <div class="dist-count" id="count4">0</div>
+            </div>
+            <div class="dist-row">
+                <div class="dist-label">3 estrelles</div>
+                <div class="dist-bar-wrapper"><div class="dist-bar-fill" id="bar3"></div></div>
+                <div class="dist-count" id="count3">0</div>
+            </div>
+            <div class="dist-row">
+                <div class="dist-label">2 estrelles</div>
+                <div class="dist-bar-wrapper"><div class="dist-bar-fill" id="bar2"></div></div>
+                <div class="dist-count" id="count2">0</div>
+            </div>
+            <div class="dist-row">
+                <div class="dist-label">1 estrelles</div>
+                <div class="dist-bar-wrapper"><div class="dist-bar-fill" id="bar1"></div></div>
+                <div class="dist-count" id="count1">0</div>
+            </div>
+        </div>
+
+        <div class="section-title">Últimes respostes amb comentari</div>
+        <div class="responses-feed" id="responsesFeed">
+            </div>
+
+    </div>
+
+</div>
+
+<script>
+    // Base de dades que ara inclou comentaris i dates simulades de mostra
+    const mockDatabase = [
+        { group: 'DAW1A', rating: 4, comment: 'La part pràctica ha estat força interessant.', date: '28/05/2026 16:30' },
+        { group: 'DAW1A', rating: 3, comment: 'Em va costar una mica seguir els gràfics finals.', date: '28/05/2026 15:45' },
+        { group: 'DAW1A', rating: 5, comment: 'Molt dinàmic i entenedor, repetiria sens dubte.', date: '28/05/2026 14:10' },
+        { group: 'DAW1A', rating: 4, comment: '', date: '28/05/2026 12:00' },
+        { group: 'DAW1A', rating: 4, comment: '', date: '28/05/2026 11:15' },
+        { group: 'DAW1A', rating: 4, comment: '', date: '28/05/2026 10:30' },
+        { group: 'DAW1A', rating: 3, comment: '', date: '27/05/2026 17:00' },
+        { group: 'DAW1A', rating: 3, comment: '', date: '27/05/2026 16:20' },
+        { group: 'DAW1A', rating: 2, comment: 'Massa contingut en molt poc temps.', date: '27/05/2026 15:00' },
+        { group: 'DAW1A', rating: 2, comment: '', date: '27/05/2026 11:00' },
+        { group: 'DAW1A', rating: 5, comment: '', date: '26/05/2026 14:00' },
+        { group: 'DAW1A', rating: 5, comment: '', date: '26/05/2026 09:30' },
+        
+        { group: 'DAW1B', rating: 5, comment: 'Bon ritme general a l\'aula.', date: '28/05/2026 10:00' },
+        { group: 'ASIX1', rating: 1, comment: 'Massa teòric.', date: '28/05/2026 09:15' }
+    ];
+
+    const form = document.getElementById('surveyForm');
+    const groupSelect = document.getElementById('groupSelect');
+    const ratingInput = document.getElementById('ratingInput');
+    const commentInput = document.getElementById('commentInput');
+    const panelFilter = document.getElementById('panelFilter');
+    const responsesFeed = document.getElementById('responsesFeed');
+
+    function updateDashboard() {
+        const selectedFilter = panelFilter.value;
+        
+        // 1. Filtrar segons el curs
+        const filteredData = selectedFilter === 'TOTS' 
+            ? mockDatabase 
+            : mockDatabase.filter(item => item.group === selectedFilter);
+        
+        const totalResponses = filteredData.length;
+        
+        document.getElementById('kpiGroup').textContent = selectedFilter;
+        document.getElementById('kpiResponses').textContent = totalResponses;
+
+        if (totalResponses === 0) {
+            document.getElementById('kpiAverage').textContent = '0.00';
+            document.getElementById('kpiPositivePct').textContent = '0.0%';
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById(`count${i}`).textContent = '0';
+                document.getElementById(`bar${i}`).style.width = '0%';
+            }
+            responsesFeed.innerHTML = '<div style="font-size:12px;color:#64748b;font-style:italic;padding:10px;text-align:center;">No hi ha comentaris.</div>';
+            return;
+        }
+
+        // 2. Mitjana
+        const sum = filteredData.reduce((acc, curr) => acc + curr.rating, 0);
+        const average = (sum / totalResponses).toFixed(2);
+        document.getElementById('kpiAverage').textContent = average;
+
+        // 3. % de 4 o 5
+        const highRatings = filteredData.filter(item => item.rating === 4 || item.rating === 5).length;
+        const percentage = ((highRatings / totalResponses) * 100).toFixed(1);
+        document.getElementById('kpiPositivePct').textContent = `${percentage}%`;
+
+        // 4. Barres de puntuació
+        const counts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+        filteredData.forEach(item => counts[item.rating]++);
+
+        for (let i = 1; i <= 5; i++) {
+            document.getElementById(`count${i}`).textContent = counts[i];
+            const barPct = ((counts[i] / totalResponses) * 100).toFixed(1);
+            document.getElementById(`bar${i}`).style.width = `${barPct}%`;
+        }
+
+        // 5. NUEVA LÓGICA: Actualitzar i filtrar la llista de comentaris (Mostrant els que tenen text escrit)
+        responsesFeed.innerHTML = '';
+        const reviewsWithText = filteredData.filter(item => item.comment.trim() !== '');
+
+        if (reviewsWithText.length === 0) {
+            responsesFeed.innerHTML = '<div style="font-size:12px;color:#64748b;font-style:italic;padding:10px;text-align:center;">No hi ha comentaris escrits per a aquesta selecció.</div>';
+        } else {
+            reviewsWithText.forEach(item => {
+                const element = document.createElement('div');
+                
+                // Assignar classe de color segons la nota
+                let ratingClass = 'feed-item';
+                if (item.rating === 3) ratingClass += ' neutral';
+                if (item.rating < 3) ratingClass += ' negative';
+                
+                element.className = ratingClass;
+                element.innerHTML = `
+                    <div class="feed-item-header">
+                        <span>Puntuació: ${item.rating}/5 (${item.group})</span>
+                        <span class="feed-item-date">${item.date}</span>
+                    </div>
+                    <div class="feed-item-comment">"${item.comment}"</div>
+                `;
+                responsesFeed.appendChild(element); // Es fiquen en ordre (les més noves primer gràcies al unshift)
+            });
+        }
+    }
+
+    // Guardar ressenya real de l'usuari
+    form.addEventListener('submit', function(event) {
+        event.preventDefault();
+        
+        // Obtenir data i hora de l'ordinador de forma maca
+        const now = new Date();
+        const formattedDate = now.toLocaleDateString('ca-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + 
+                              now.toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit' });
+
+        const newResponse = {
+            group: groupSelect.value,
+            rating: parseInt(ratingInput.value),
+            comment: commentInput.value.trim(),
+            date: formattedDate
+        };
+
+        // Col·locar l'element AL PRINCIPI de la llista (perquè sigui la més recent)
+        mockDatabase.unshift(newResponse);
+
+        // Netejar la caixa de comentaris del formulari
+        commentInput.value = '';
+        ratingInput.value = '4';
+
+        // Enfocar el panell directament al curs enviat per veure l'efecte immediat
+        panelFilter.value = newResponse.group;
+
+        updateDashboard();
+    });
+
+    panelFilter.addEventListener('change', updateDashboard);
+    
+    // Llançament inicial
+    updateDashboard();
+</script>
+
+</body>
+</html>
